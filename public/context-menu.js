@@ -20,7 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
         outline: 1px solid #bbb;
         overflow: hidden;
         transition: none;
-        transform: scale(.7);
     }
     .context-menu:empty {
         display: none;

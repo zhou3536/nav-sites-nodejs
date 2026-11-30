@@ -177,8 +177,7 @@ header {
 /* ── Main ── */
 .container {
     width: 100%;
-    /* max-width: 1080px; */
-    padding: 20px 20px 60px;
+    padding: 20px;
     flex: 1;
     overflow-y: auto;
 }
@@ -442,7 +441,7 @@ header {
     }
 
     .container {
-        padding: 10px 10px 60px;
+        padding: 10px;
     }
 
     #bookmarks-grid {
