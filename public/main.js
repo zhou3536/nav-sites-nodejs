@@ -128,8 +128,8 @@ function render() {
             del.textContent = '删除';
             del.addEventListener('click', () => delBookmark(bm.id));
 
-            const rect = { top: e.clientY - 1, bottom: e.clientY + 1, left: e.clientX };
-            window.showMenu(rect, [edit, del]);
+            const xy = { y: e.clientY, x: e.clientX };
+            window.showMenu(xy, [edit, del]);
         });
 
         card.addEventListener('dragstart', (e) => {

@@ -19,6 +19,7 @@
     --danger: #ef4444;
     --radius: 10px;
     --card-colors: #6366f1, #0ea5e9, #10b981, #f59e0b, #ec4899, #8b5cf6, #14b8a6, #f97316;
+    --br1: 14px;
 }
 
 @keyframes fadeIn_1 {
@@ -40,7 +41,11 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: url('/img/bgi.jpg')no-repeat center / cover;
+    background-image: url('/img/bgi.jpg');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+
 }
 
 /* ── Header ── */
@@ -59,7 +64,7 @@ header {
 .search-box {
     display: flex;
     background: #ffffffb0;
-    border-radius: 10px;
+    border-radius: var(--br1);
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
     position: relative;
 }
@@ -68,7 +73,7 @@ header {
     flex: 1;
     border: none;
     outline: none;
-    padding: 11px 1px 10px;
+    padding: 14px 2px;
     font-size: 1rem;
     color: var(--text);
     background: transparent;
@@ -100,13 +105,13 @@ header {
 
 #search-btn {
     background-position: center;
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 var(--br1) var(--br1) 0;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7' /%3E%3Cline x1='17' y1='17' x2='21' y2='21' /%3E%3C/svg%3E");
 }
 
 #engine-pill {
     background-position: 8px center;
-    border-radius: 10px 0 0 10px;
+    border-radius: var(--br1) 0 0 var(--br1);
     background-image: var(--bgc);
     display: flex;
     align-items: center;
@@ -141,7 +146,7 @@ header {
     flex-direction: column;
     background-color: #fff;
     padding: 8px;
-    border-radius: 10px;
+    border-radius: var(--br1);
     z-index: 20;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
@@ -172,8 +177,7 @@ header {
 /* ── Main ── */
 .container {
     width: 100%;
-    max-width: 1080px;
-    margin: 0 auto;
+    /* max-width: 1080px; */
     padding: 20px 20px 60px;
     flex: 1;
     overflow-y: auto;
@@ -184,6 +188,9 @@ header {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 15px;
+    max-width: 1080px;
+    margin: 0 auto;
+
 }
 
 /* ── Card ── */
@@ -195,6 +202,7 @@ header {
     transition: all 0.2s ease-in-out;
     position: relative;
     min-height: 46px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
 
 .card::before {
@@ -430,7 +438,7 @@ header {
 
 @media (max-width: 500px) {
     header {
-        padding: 40px 10px;
+        padding: 50px 10px 40px;
     }
 
     .container {
@@ -483,7 +491,7 @@ header {
     background: #fff;
     border: 1px solid #ddd;
     border-top: none;
-    border-radius: 8px;
+    border-radius: var(--br1);
     list-style: none;
     padding: 8px 4px;
     margin: 0;
@@ -872,4 +880,19 @@ header {
 .cropper-disabled .cropper-line,
 .cropper-disabled .cropper-point {
     cursor: not-allowed;
+}
+
+#setting {
+    position: fixed;
+    right: 5px;
+    top: 5px;
+    z-index: 1;
+    color: #fff;
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    background-image: url('/img/st.svg');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100%;
 }

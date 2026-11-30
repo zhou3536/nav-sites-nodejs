@@ -103,7 +103,7 @@ contextMenu.addEventListener('click', (e) => {
   contextMenu.classList.remove('show');
   contextMenu.innerHTML = '';
 });
-function showMenu(rect, els = []) {
+function showMenu(xy, els = []) {
   contextMenu.classList.remove('show');
   contextMenu.innerHTML = '';
   els.forEach((el, i) => {
@@ -113,33 +113,19 @@ function showMenu(rect, els = []) {
   });
 
   const mw = contextMenu.offsetWidth;
-  // const mh = contextMenu.offsetHeight;
+  const mh = contextMenu.offsetHeight;
 
-  let x = rect.left;
+  let x = xy.x;
+  let y = xy.y;
 
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const viewportMiddle = window.innerHeight / 2;
-  const distTop = Math.abs(rect.top - viewportMiddle);
-  const distBottom = Math.abs(rect.bottom - viewportMiddle);
 
-  let isTop = true;
-  let y = rect.bottom;
-  if (distTop < distBottom) {
-    isTop = false;
-    y = vh - rect.top;
-  };
-
-  y = y + 6;
-
-  if (x + mw > vw - 10) x = vw - mw - 10;
-  if (x < 10) x = 10;
-
-
-  // console.log(x, y);
+  if(x+mw+10>vw)x=x-mw
+  if(y+mh+10>vh)y=y-mh
 
   let sty = `
-      --context-menu-${isTop ? 't' : 'b'}: ${y}px;
+      --context-menu-t: ${y}px;
       --context-menu-l: ${x}px; 
       `;
   contextMenu.style.cssText = sty;

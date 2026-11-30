@@ -16,6 +16,30 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
     const cropperPreview = document.getElementById('cropper-preview');
     const cancelBtn = document.getElementById('modal-cancel');
     const saveBtn = document.getElementById('modal-save');
+    const settingBtn = document.getElementById('setting');
+
+    settingBtn.addEventListener('click', (e) => {
+        const logout = document.createElement('div');
+        logout.textContent = '退出';
+        logout.addEventListener('click', async () => {
+            try {
+                const res = await apiFetch('/logout', {
+                    method: 'POST',
+                });
+                if (res.message) location.reload()
+            } catch (e) {
+                console.log(e);
+                showToast('退出失败');
+            }
+        })
+        const setBGI = document.createElement('div');
+        setBGI.textContent = '背景';
+        // setBGI.addEventListener('click', () => {
+        //     fileInput.click();
+        // })
+        const rect = settingBtn.getBoundingClientRect();
+        showMenu({ x: rect.left, y: rect.bottom }, [setBGI, logout])
+    })
 
     function destroyCropper() {
         if (cropperInstance) {
@@ -171,3 +195,4 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
 
     return { openAddModal, openEditModal, closeModal };
 }
+
