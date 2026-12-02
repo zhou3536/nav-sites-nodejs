@@ -54,32 +54,27 @@ function esc(s) {
 // ── Bookmarks CRUD & Rendering ──
 async function loadBookmarks() {
     // 启动时优先读取本地缓存渲染网页，加速网页渲染
-    const cachedData = localStorage.getItem(CACHE_KEY);
-    if (cachedData) {
-        try {
-            bookmarks = JSON.parse(cachedData);
-            render();
-        } catch (e) {
-            bookmarks = [];
-            console.error('解析本地缓存失败', e);
-        }
-    }
+    try {
+        const cachedData = localStorage.getItem(CACHE_KEY);
+        bookmarks = JSON.parse(cachedData) || [];
+        render();
+    } catch (e) {
+        bookmarks = [];
+        console.error('解析本地缓存失败', e);
+    };
 
     try {
         const netData = await apiFetch('/bookmarks', {}, false);
         const netDataStr = JSON.stringify(netData);
-        if (netDataStr !== cachedData) {
+        if (netDataStr !== bookmarks) {
             bookmarks = netData;
             saveCache();
             render();
         }
     } catch (e) {
-        if (!cachedData) {
-            showToast('加载失败');
-        } else {
-            console.warn('网络数据获取失败，当前处于离线缓存模式', e);
-        }
-    }
+        showToast('加载失败');
+        console.warn('网络数据获取失败，当前处于离线缓存模式', e);
+    };
 }
 
 async function delBookmark(id) {
