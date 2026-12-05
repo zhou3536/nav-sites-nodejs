@@ -198,7 +198,7 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
                 showToast('图标裁剪失败');
                 return;
             }
-            icon = canvas.toDataURL('image/png');
+            icon = canvas.toDataURL('image/webp', 0.85);
         }
 
         if (!/^https?:\/\//i.test(url)) url = 'https://' + url;

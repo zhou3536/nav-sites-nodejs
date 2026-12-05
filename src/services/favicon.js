@@ -25,11 +25,24 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
 //保存到本地 ico 目录
 
 export async function saveIcon(base64, id) {
+  const match = base64.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,/);
+  const mimeSubtype = match ? match[1].toLowerCase() : 'png';
+  const extMap = {
+    webp: 'webp',
+    png: 'png',
+    jpeg: 'jpg',
+    jpg: 'jpg',
+    gif: 'gif',
+    'svg+xml': 'svg',
+    'x-icon': 'ico',
+  };
+  const ext = extMap[mimeSubtype] || 'png';
+
   const randomStr = Math.random().toString(36).substring(2, 6);
-  const fileName = `${id}${randomStr}.png`;
+  const fileName = `${id}${randomStr}.${ext}`;
   const filePath = path.join(ICO_DIR, fileName);
 
-  const base64Data = base64.replace(/^data:image\/\w+;base64,/, '');
+  const base64Data = base64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
 
   await fs.mkdir(ICO_DIR, { recursive: true });
 
