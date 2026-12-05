@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <!-- 基础浅色背景渐变 -->
+    <linearGradient id="bg-base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDFBF7" />
+      <stop offset="50%" stop-color="#F7F9FC" />
+      <stop offset="100%" stop-color="#F2F5F8" />
+    </linearGradient>
+
+    <!-- 柔和的弥散光斑渐变 -->
+    <radialGradient id="blob-peach" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD8C4" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#FFD8C4" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="blob-lavender" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E2D4F4" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#E2D4F4" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="blob-mint" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#CBEAE0" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#CBEAE0" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="blob-sky" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#C9E4F7" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#C9E4F7" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- 高斯模糊滤镜，营造水彩/弥散感 -->
+    <filter id="soft-blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="80" />
+    </filter>
+
+    <!-- 细腻的纸张噪点纹理 -->
+    <filter id="paper-texture">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" result="noise" />
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.03 0" in="noise" result="coloredNoise" />
+      <feComposite operator="in" in2="SourceGraphic" />
+    </filter>
+  </defs>
+
+  <!-- 1. 底层画布 -->
+  <rect width="1600" height="900" fill="url(#bg-base)" />
+
+  <!-- 2. 弥散色彩光斑层 -->
+  <g filter="url(#soft-blur)">
+    <!-- 左上角暖桃色 -->
+    <circle cx="250" cy="200" r="450" fill="url(#blob-peach)" />
+    <!-- 右上角淡紫 -->
+    <circle cx="1350" cy="180" r="420" fill="url(#blob-lavender)" />
+    <!-- 中下部薄荷绿 -->
+    <circle cx="650" cy="750" r="480" fill="url(#blob-mint)" />
+    <!-- 右下角晴空蓝 -->
+    <circle cx="1400" cy="780" r="460" fill="url(#blob-sky)" />
+  </g>
+
+  <!-- 3. 抽象有机流体形状（半透明叠加） -->
+  <path d="M-100,650 C250,450 550,850 950,600 C1350,350 1500,650 1700,450 L1700,950 L-100,950 Z" 
+        fill="#FFFFFF" fill-opacity="0.35" />
+  <path d="M-100,250 C300,400 600,100 1000,280 C1300,415 1500,150 1700,250 L1700,-50 L-100,-50 Z" 
+        fill="#FFFFFF" fill-opacity="0.25" />
+
+  <!-- 4. 极简艺术线条与几何点缀 -->
+  <g fill="none" stroke-linecap="round">
+    <!-- 优雅的香槟金曲线 -->
+    <path d="M -50,700 Q 450,350 950,550 T 1650,250" 
+          stroke="#D6C7B8" stroke-width="1.5" stroke-opacity="0.7" />
+    <path d="M -50,730 Q 480,380 980,580 T 1650,280" 
+          stroke="#D6C7B8" stroke-width="0.8" stroke-opacity="0.4" />
+
+    <!-- 淡蓝灰辅助线条 -->
+    <path d="M 200,-50 C 400,300 1100,200 1350,950" 
+          stroke="#BCCAD6" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="6,8" />
+
+    <!-- 极简圆环点缀 -->
+    <circle cx="1220" cy="320" r="65" stroke="#D6C7B8" stroke-width="1.2" stroke-opacity="0.6" />
+    <circle cx="1220" cy="320" r="85" stroke="#D6C7B8" stroke-width="0.6" stroke-opacity="0.35" />
+    <circle cx="380" cy="620" r="35" stroke="#BCCAD6" stroke-width="1" stroke-opacity="0.5" />
+  </g>
+
+  <!-- 5. 微妙的散点装饰 -->
+  <g fill="#C9B8A8" fill-opacity="0.5">
+    <circle cx="1155" cy="320" r="3" />
+    <circle cx="345" cy="620" r="2.5" />
+    <circle cx="820" cy="240" r="2" />
+    <circle cx="960" cy="680" r="2" />
+  </g>
+
+  <!-- 6. 轻微质感叠加层（可选，增强艺术纸张感） -->
+  <rect width="1600" height="900" fill="#000000" filter="url(#paper-texture)" pointer-events="none" />
+</svg>

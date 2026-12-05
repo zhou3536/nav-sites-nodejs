@@ -4,6 +4,7 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
     let iconObjectUrl = null;
 
     const modalOverlay = document.getElementById('modal-overlay');
+    const modalOverlay2 = document.getElementById('modal-overlay2');
     const modalTitle = document.getElementById('modal-title');
     const modalName = document.getElementById('modal-name');
     const modalUrl = document.getElementById('modal-url');
@@ -15,9 +16,37 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
     const cropperImg = document.getElementById('cropper-img');
     const cropperPreview = document.getElementById('cropper-preview');
     const cancelBtn = document.getElementById('modal-cancel');
+    const cancelBtn2 = document.getElementById('modal-cancel2');
     const saveBtn = document.getElementById('modal-save');
+    const saveBtn2 = document.getElementById('modal-save2');
+    const ImgUrlInput = document.getElementById('img-url');
     const settingBtn = document.getElementById('setting');
 
+    cancelBtn2.addEventListener('click', (e) => {
+        modalOverlay2.classList.remove('show');
+    })
+    saveBtn2.addEventListener('click', (e) => {
+        let imgUrl;
+        if (ImgUrlInput.value) {
+            imgUrl = ImgUrlInput.value;
+        } else {
+            imgUrl = imgUrl_2414;
+            localStorage.setItem('imgUrl', '');
+        }
+        const newImg = new Image();
+        newImg.onload = function () {
+            if (ImgUrlInput.value) localStorage.setItem('imgUrl', imgUrl);
+            document.body.style.cssText = ``;
+            setTimeout(() => {
+                document.body.style.cssText = `--bodyBgc: url('${imgUrl}'); --beforeDisplay: block`;
+            }, 50);
+            modalOverlay2.classList.remove('show');
+        };
+        newImg.onerror = function () {
+            showToast('图片加载失败');
+        };
+        newImg.src = imgUrl;
+    })
     settingBtn.addEventListener('click', (e) => {
         const logout = document.createElement('div');
         logout.textContent = '退出';
@@ -34,9 +63,10 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
         })
         const setBGI = document.createElement('div');
         setBGI.textContent = '背景';
-        // setBGI.addEventListener('click', () => {
-        //     fileInput.click();
-        // })
+        setBGI.addEventListener('click', () => {
+            ImgUrlInput.value = localStorage.getItem('imgUrl') || '';
+            modalOverlay2.classList.add('show');
+        })
         const rect = settingBtn.getBoundingClientRect();
         showMenu({ x: rect.left, y: rect.bottom }, [setBGI, logout])
     })

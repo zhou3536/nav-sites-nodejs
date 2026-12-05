@@ -29,8 +29,8 @@
   </main>
 
   <!-- Modal -->
-  <div id="modal-overlay">
-    <div id="modal">
+  <div id="modal-overlay" class="modal-overlay">
+    <div id="modal" class="modal">
       <h2 id="modal-title">添加网站</h2>
       <div class="field">
         <label>名称</label>
@@ -68,18 +68,33 @@
       </div>
     </div>
   </div>
+  <div id="modal-overlay2" class="modal-overlay">
+    <div id="modal" class="modal">
+      <h2>修改背景</h2>
+      <div class="field">
+        <label>图片URL</label>
+        <input id="img-url" type="text" placeholder="https://">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-cancel2">取消</button>
+        <button class="btn btn-primary" id="modal-save2">保存</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="toast"></div>
 
   <div id="setting"></div>
   <script>
-    const imgUrl_2414 = 'https://cn.bing.com/th?id=OHR.SanibelMangroves_ZH-CN3894715519_UHD.jpg&pid=hp&w=1920';
+    const imgUrl_2414 = '/img/bg.svg';
+    const localStorageimgUrl = localStorage.getItem('imgUrl');
     const newImg_3641 = new Image();
-    newImg_3641.src = imgUrl_2414;
     newImg_3641.onload = function () {
-      document.body.style.cssText = `--bodyBgc: url('${imgUrl_2414}'); --bodyO: 1`;
+      document.body.style.cssText = `--bodyBgc: url('${newImg_3641.src}'); --beforeDisplay: block`;
     }
+    newImg_3641.src = localStorageimgUrl || imgUrl_2414;
   </script>
   <script src="cropper.js"></script>
   <script src="loader.js"></script>
