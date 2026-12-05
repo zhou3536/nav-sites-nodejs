@@ -37,6 +37,7 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: var(--text);
     user-select: none;
+    --bodyO: 0;
 }
 
 body::before {
@@ -44,11 +45,14 @@ body::before {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-image: url('/img/bgi.jpg');
+    background-image: var(--bodyBgc);
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
+    opacity: var(--bodyO);
+    transition: opacity .4s linear;
 }
+
 
 header {
     padding: 0 10px;

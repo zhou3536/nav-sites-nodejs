@@ -73,6 +73,14 @@
   <div id="toast"></div>
 
   <div id="setting"></div>
+  <script>
+    const imgUrl_2414 = 'https://cn.bing.com/th?id=OHR.SanibelMangroves_ZH-CN3894715519_UHD.jpg&pid=hp&w=1920';
+    const newImg_3641 = new Image();
+    newImg_3641.src = imgUrl_2414;
+    newImg_3641.onload = function () {
+      document.body.style.cssText = `--bodyBgc: url('${imgUrl_2414}'); --bodyO: 1`;
+    }
+  </script>
   <script src="cropper.js"></script>
   <script src="loader.js"></script>
   <script src="context-menu.js"></script>
