@@ -12,42 +12,49 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --bd: #333;
+      --bd2: #666;
+    }
+
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0f0f0f;
       font-family: system-ui, sans-serif;
+      background-color: #020108;
+      user-select: none;
     }
 
     .card {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 40px;
-      width: 360px;
+      border: 2px solid var(--bd);
+      border-radius: 20px;
+      padding: 20px;
+      width: 320px;
+      max-width: 90vw;
     }
 
     h1 {
       color: #fff;
-      font-size: 22px;
-      margin-bottom: 28px;
+      font-size: 28px;
+      margin-bottom: 10px;
       text-align: center;
+      letter-spacing: 5px;
     }
 
     label {
       display: block;
-      color: #aaa;
+      color: #eee;
       font-size: 13px;
       margin-bottom: 6px;
     }
 
     input {
       width: 100%;
-      padding: 10px 14px;
-      background: #222;
-      border: 1px solid #444;
+      padding: 10px 12px;
+      background-color: transparent;
+      border: 1px solid var(--bd);
       border-radius: 8px;
       color: #fff;
       font-size: 15px;
@@ -56,23 +63,25 @@
     }
 
     input:focus {
-      border-color: #666;
+      border-color: var(--bd2);
     }
 
     button {
       width: 100%;
       padding: 11px;
-      background: #fff;
-      color: #000;
-      border: none;
+      background-color: transparent;
+      color: #ffffff;
+      border: 1px solid var(--bd);
       border-radius: 8px;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s ease-in-out;
     }
 
     button:hover {
-      background: #eee;
+      border-color: var(--bd2);
     }
 
     .error {
@@ -83,37 +92,55 @@
       min-height: 20px;
     }
   </style>
+
 </head>
 
 <body>
   <div class="card">
     <h1>登录</h1>
     <label>用户名</label>
-    <input type="text" id="username" placeholder="请输入用户名" autocomplete="username">
+    <input type="text" id="username" autocomplete="username" placeholder="username">
     <label>密码</label>
-    <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
-    <button onclick="login()">登 录</button>
+    <input type="password" id="password" autocomplete="current-password" placeholder="password">
+    <button id="loginBtn">确 认</button>
     <div class="error" id="error"></div>
   </div>
+
+  <script src="https://rr.855655.xyz/js/star.js"></script>
+
   <script>
+    const errorEl = document.getElementById("error");
+    const loginBtn = document.getElementById("loginBtn");
+    loginBtn.addEventListener('click', login);
     async function login() {
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value;
-      document.getElementById("error").textContent = "";
-
-      const res = await fetch("/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await res.json();
-      const urlParams = new URLSearchParams(window.location.search);
-      const fromPath = urlParams.get('from');
-      if (res.ok) {
-        window.location.href = fromPath || '/';
-      } else {
-        document.getElementById("error").textContent = data.message;
+      if (!username || !password) {
+        errorEl.textContent = "请输入用户名或密码";
+        return;
       }
+      errorEl.textContent = "";
+      try {
+        loginBtn.textContent = '正在登录';
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromPath = urlParams.get('from');
+        if (res.ok) {
+          window.location.href = fromPath || '/';
+        } else {
+          loginBtn.textContent = '确 认';
+          errorEl.textContent = data.message;
+        }
+      } catch (error) {
+        loginBtn.textContent = '确 认';
+        errorEl.textContent = error.message;
+      }
+
     }
 
     document.addEventListener("keydown", e => e.key === "Enter" && login());
