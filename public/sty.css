@@ -570,11 +570,11 @@ header {
 .btn-sm {
     flex: 0 0 auto;
     padding: 6px 14px;
-    font-size: 0.84rem;
+    font-size: 14px;
 }
 
 .icon-size-hint {
-    font-size: 0.78rem;
+    font-size: 14px;
     color: var(--muted);
 }
 

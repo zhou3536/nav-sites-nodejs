@@ -100,13 +100,11 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
         iconFileInput.click();
     });
 
-    iconFileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (!file.type.startsWith('image/')) {
+    function loadIconFile(file) {
+        if (!file) return false;
+        if (!file.type || !file.type.startsWith('image/')) {
             showToast('请选择图片文件');
-            iconFileInput.value = '';
-            return;
+            return false;
         }
 
         destroyCropper();
@@ -131,6 +129,46 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
             });
         };
         cropperImg.src = iconObjectUrl;
+        return true;
+    }
+
+    iconFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!loadIconFile(file)) {
+            iconFileInput.value = '';
+        }
+    });
+
+    document.addEventListener('paste', (e) => {
+        if (!modalOverlay.classList.contains('show') || !uploadIcon.checked) return;
+
+        const clipboardData = e.clipboardData;
+        if (!clipboardData) return;
+
+        let imageFile = null;
+        if (clipboardData.items) {
+            for (const item of clipboardData.items) {
+                if (item.kind === 'file' && item.type.startsWith('image/')) {
+                    imageFile = item.getAsFile();
+                    break;
+                }
+            }
+        }
+        if (!imageFile && clipboardData.files) {
+            for (const file of clipboardData.files) {
+                if (file.type.startsWith('image/')) {
+                    imageFile = file;
+                    break;
+                }
+            }
+        }
+
+        if (!imageFile) return;
+
+        e.preventDefault();
+        iconFileInput.value = '';
+        loadIconFile(imageFile);
     });
 
     cancelBtn.addEventListener('click', closeModal);
