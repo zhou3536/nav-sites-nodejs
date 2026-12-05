@@ -62,11 +62,12 @@ async function loadBookmarks() {
         bookmarks = [];
         console.error('解析本地缓存失败', e);
     };
-
     try {
         const netData = await apiFetch('/bookmarks', {}, false);
         const netDataStr = JSON.stringify(netData);
-        if (netDataStr !== bookmarks) {
+        const bookmarksStr = JSON.stringify(bookmarks);
+        if (netDataStr !== bookmarksStr) {
+            console.log('数据有更新');
             bookmarks = netData;
             saveCache();
             render();

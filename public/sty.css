@@ -50,7 +50,7 @@ body::before {
     background-position: center;
     background-size: cover;
     opacity: var(--bodyO);
-    transition: opacity .4s linear;
+    transition: opacity .5s linear;
 }
 
 
