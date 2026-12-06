@@ -1,24 +1,30 @@
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
-import config from '../config.js';
+import { fileURLToPath } from 'node:url';
 
-const BOOKMARKS_FILE = path.join(config.DATA_DIR, 'bookmarks.json');
-const ICO_DIR = path.join(config.DATA_DIR, 'ico');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..', '..');
+
+const DATA_DIR = path.resolve(rootDir, 'data');
+const PUBLIC_DIR = path.resolve(rootDir, 'public');
+const BOOKMARKS_FILE = path.join(DATA_DIR, 'bookmarks.json');
+const ICO_DIR = path.join(DATA_DIR, 'ico');
 
 /**
  * 确保数据目录及初始化文件就绪
  */
 export async function initStorage() {
-  if (!fsSync.existsSync(config.DATA_DIR)) {
-    await fs.mkdir(config.DATA_DIR, { recursive: true });
+  if (!fsSync.existsSync(DATA_DIR)) {
+    await fs.mkdir(DATA_DIR, { recursive: true });
   }
   if (!fsSync.existsSync(ICO_DIR)) {
     await fs.mkdir(ICO_DIR, { recursive: true });
   }
 
   if (!fsSync.existsSync(BOOKMARKS_FILE)) {
-    const testJsonPath = path.join(config.PUBLIC_DIR, 'test.json');
+    const testJsonPath = path.join(PUBLIC_DIR, 'test.json');
     let initialData = '[]';
     if (fsSync.existsSync(testJsonPath)) {
       try {
@@ -52,7 +58,7 @@ export async function getBookmarks() {
  * @param {Array} bookmarks
  */
 export async function saveBookmarks(bookmarks) {
-  const tmpFile = path.join(config.DATA_DIR, `.bookmarks.json.${Date.now()}`);
+  const tmpFile = path.join(DATA_DIR, `.bookmarks.json.${Date.now()}`);
   await fs.writeFile(tmpFile, JSON.stringify(bookmarks, null, 2), 'utf-8');
   await fs.rename(tmpFile, BOOKMARKS_FILE);
 }

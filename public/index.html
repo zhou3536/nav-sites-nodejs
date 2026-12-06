@@ -14,9 +14,8 @@
     <div class="search-wrap">
       <div class="search-box">
         <div class="engine-pill" id="engine-pill"></div>
-        <div class="engine-pills" id="engine-pills"></div>
         <input id="search-input" type="text" placeholder="搜索…" autocomplete="off">
-        <ul id="suggestion-list" class="suggestion-list"></ul>
+        <div id="search-list" class="search-list"></div>
         <button id="clean-btn">×</button>
         <button id="search-btn"></button>
       </div>
@@ -74,6 +73,7 @@
       <div class="field">
         <label>图片URL</label>
         <input id="img-url" type="text" placeholder="https://">
+        <div id="bgis"></div>
       </div>
 
       <div class="modal-actions">
@@ -88,11 +88,11 @@
 
   <div id="setting"></div>
   <script>
-    const imgUrl_2414 = '/img/bg.svg';
+    const imgUrl_2414 = '/img/bg-1.svg';
     const localStorageimgUrl = localStorage.getItem('imgUrl');
     const newImg_3641 = new Image();
     newImg_3641.onload = function () {
-      document.body.style.cssText = `--bodyBgc: url('${newImg_3641.src}'); --beforeDisplay: block`;
+      document.body.style.cssText = `--bodyBgc: url('${newImg_3641.src}')`;
     }
     newImg_3641.src = localStorageimgUrl || imgUrl_2414;
   </script>

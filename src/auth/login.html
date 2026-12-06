@@ -128,10 +128,8 @@
           body: JSON.stringify({ username, password }),
         });
         const data = await res.json();
-        const urlParams = new URLSearchParams(window.location.search);
-        const fromPath = urlParams.get('from');
         if (res.ok) {
-          window.location.href = fromPath || '/';
+          window.location.href = getSafeFromUrl();
         } else {
           loginBtn.textContent = '确 认';
           errorEl.textContent = data.message;
@@ -140,10 +138,18 @@
         loginBtn.textContent = '确 认';
         errorEl.textContent = error.message;
       }
-
-    }
+    };
 
     document.addEventListener("keydown", e => e.key === "Enter" && login());
+
+    function getSafeFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get('from');
+      if (from && /^\/([^\/\\]|$)/.test(from)) {
+        return from;
+      }
+      return '/';
+    };
   </script>
 </body>
 

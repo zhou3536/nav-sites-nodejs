@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <!-- 浅蓝色天空渐变 -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#BDE6F9" />
+      <stop offset="60%" stop-color="#DCF2FC" />
+      <stop offset="100%" stop-color="#F2FAFE" />
+    </linearGradient>
+
+    <!-- 柔和太阳光晕 -->
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDE7" stop-opacity="0.9" />
+      <stop offset="40%" stop-color="#FFF9C4" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#FFF9C4" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- 远山/远景草地渐变 -->
+    <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C8E6C9" />
+      <stop offset="100%" stop-color="#A5D6A7" />
+    </linearGradient>
+
+    <!-- 中景草地渐变 -->
+    <linearGradient id="hillMid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B9E4B0" />
+      <stop offset="100%" stop-color="#8FD187" />
+    </linearGradient>
+
+    <!-- 近景草地渐变 -->
+    <linearGradient id="hillFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A6DF9B" />
+      <stop offset="100%" stop-color="#7BC973" />
+    </linearGradient>
+
+    <!-- 云朵柔和阴影 -->
+    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#F0F8FF" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+
+  <!-- 1. 天空背景 -->
+  <rect width="1600" height="900" fill="url(#skyGrad)" />
+
+  <!-- 2. 柔和的太阳 -->
+  <circle cx="1320" cy="180" r="160" fill="url(#sunGlow)" />
+  <circle cx="1320" cy="180" r="45" fill="#FFFDE7" opacity="0.85" />
+
+  <!-- 3. 白云群 -->
+  <!-- 云朵 1 (左上) -->
+  <g fill="url(#cloudGrad)" transform="translate(180, 140) scale(1.1)">
+    <circle cx="50" cy="60" r="40" />
+    <circle cx="100" cy="45" r="55" />
+    <circle cx="160" cy="55" r="45" />
+    <circle cx="205" cy="70" r="30" />
+    <rect x="50" y="60" width="155" height="40" rx="20" />
+  </g>
+
+  <!-- 云朵 2 (中上偏右) -->
+  <g fill="url(#cloudGrad)" transform="translate(820, 100) scale(0.9)" opacity="0.9">
+    <circle cx="40" cy="50" r="35" />
+    <circle cx="85" cy="35" r="48" />
+    <circle cx="140" cy="48" r="38" />
+    <rect x="40" y="50" width="100" height="35" rx="17" />
+  </g>
+
+  <!-- 云朵 3 (左侧远景小云) -->
+  <g fill="url(#cloudGrad)" transform="translate(480, 290) scale(0.7)" opacity="0.75">
+    <circle cx="45" cy="50" r="35" />
+    <circle cx="95" cy="38" r="45" />
+    <circle cx="145" cy="50" r="35" />
+    <rect x="45" y="50" width="100" height="35" rx="17" />
+  </g>
+
+  <!-- 云朵 4 (右侧大云) -->
+  <g fill="url(#cloudGrad)" transform="translate(1150, 280) scale(1.25)" opacity="0.85">
+    <circle cx="45" cy="55" r="35" />
+    <circle cx="95" cy="35" r="50" />
+    <circle cx="155" cy="45" r="42" />
+    <circle cx="195" cy="60" r="28" />
+    <rect x="45" y="55" width="150" height="35" rx="17" />
+  </g>
+
+  <!-- 4. 远景草原山丘 -->
+  <path d="M 0,620 
+           C 350,530 650,640 1000,580 
+           C 1250,535 1450,580 1600,550 
+           L 1600,900 L 0,900 Z" 
+        fill="url(#hillBack)" />
+
+  <!-- 5. 中景草原山丘 -->
+  <path d="M 0,680 
+           C 400,720 750,590 1200,660 
+           C 1400,690 1500,640 1600,650 
+           L 1600,900 L 0,900 Z" 
+        fill="url(#hillMid)" />
+
+  <!-- 6. 近景草原山丘 -->
+  <path d="M 0,760 
+           C 300,710 650,810 1050,740 
+           C 1300,695 1480,750 1600,730 
+           L 1600,900 L 0,900 Z" 
+        fill="url(#hillFront)" />
+</svg>

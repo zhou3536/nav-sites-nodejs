@@ -1,10 +1,21 @@
 import express from 'express';
-import cookieParser from 'cookie-parser';
 import path from 'node:path';
-import config from './config.js';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
 import { initStorage, ICO_DIR ,} from './services/storage.js';
-import { initializeAuth } from './auth.js';
+import { initAuth } from './auth/auth.js';
 import bookmarksRouter from './routes/bookmarks.js';
+
+dotenv.config({ override: true });
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
+
+const PORT = parseInt(process.env.PORT || '3000', 10);
+const HOST = process.env.HOST;
+const PUBLIC_DIR = path.resolve(rootDir, 'public');
+const PUBLIC_IMG = path.resolve(rootDir, 'public', 'img');
 
 const app = express();
 
@@ -13,7 +24,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // 认证路由（放行 /login, /logout）
-initializeAuth(app);
+initAuth(app);
 
 // 静态文件服务 
 app.use('/ico', express.static(ICO_DIR, {
@@ -21,12 +32,12 @@ app.use('/ico', express.static(ICO_DIR, {
   etag: true,
 }));
 
-app.use('/img', express.static(config.PUBLIC_IMG, {
+app.use('/img', express.static(PUBLIC_IMG, {
   maxAge: '30d',
   etag: true,
 }));
 
-app.use(express.static(config.PUBLIC_DIR, {
+app.use(express.static(PUBLIC_DIR, {
   maxAge: '10m',
   etag: true,
 }));
@@ -43,8 +54,8 @@ app.get('*', (req, res) => {
 async function startServer() {
   try {
     await initStorage();
-    app.listen((config.HOST, config.PORT), () => {
-      console.log(`[Nav-Sites] Server is running on http://${config.HOST}:${config.PORT}`);
+    app.listen((HOST, PORT), () => {
+      console.log(`[Nav-Sites] Server is running on http://${HOST}:${PORT}`);
     });
   } catch (err) {
     console.error('[Nav-Sites] Failed to start server:', err);

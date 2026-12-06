@@ -19,11 +19,23 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
     const cancelBtn2 = document.getElementById('modal-cancel2');
     const saveBtn = document.getElementById('modal-save');
     const saveBtn2 = document.getElementById('modal-save2');
+    const bgisEl = document.getElementById('bgis');
     const ImgUrlInput = document.getElementById('img-url');
     const settingBtn = document.getElementById('setting');
 
+    for (let i = 0; i < 4; i++) {
+        const div = document.createElement('div');
+        div.textContent = '图片' + i;
+        div.addEventListener('click', () => {
+            ImgUrlInput.value = `/img/bg-${i}.svg`;
+            document.body.style.cssText = `--bodyBgc: url('${ImgUrlInput.value}')`;
+        })
+        bgisEl.append(div);
+    }
     cancelBtn2.addEventListener('click', (e) => {
         modalOverlay2.classList.remove('show');
+        const l = localStorage.getItem('imgUrl');
+        document.body.style.cssText = `--bodyBgc: url('${l || imgUrl_2414}')`;
     })
     saveBtn2.addEventListener('click', (e) => {
         let imgUrl;
@@ -38,7 +50,7 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
             if (ImgUrlInput.value) localStorage.setItem('imgUrl', imgUrl);
             document.body.style.cssText = ``;
             setTimeout(() => {
-                document.body.style.cssText = `--bodyBgc: url('${imgUrl}'); --beforeDisplay: block`;
+                document.body.style.cssText = `--bodyBgc: url('${imgUrl}')`;
             }, 50);
             modalOverlay2.classList.remove('show');
         };
