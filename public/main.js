@@ -84,7 +84,7 @@ async function delBookmark(id) {
     if (!bm) return;
     if (!confirm('确认删除' + bm.name)) return;
     try {
-        await apiFetch('/del_bookmark', { method: 'POST', body: { id } });
+        await apiFetch('/bookmarks', { method: 'POST', body: { type: 'delete', id } });
         bookmarks = bookmarks.filter((b) => b.id !== id);
         saveCache();
         render();
@@ -155,7 +155,7 @@ function render() {
             render();
             try {
                 const o = bookmarks.map((item) => ({ id: item.id }));
-                await apiFetch('/bookmarks', { method: 'PUT', body: { o } });
+                await apiFetch('/bookmarks', { method: 'POST', body: { type: 'rearrange', o } });
                 saveCache();
             } catch {
                 showToast('排序保存失败');

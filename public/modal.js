@@ -247,8 +247,8 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
 
         saveBtn.disabled = true;
         try {
-            const body = { id: editingId || '', name, url, icon };
-            const res = await apiFetch('/bookmark', {
+            const body = { type: 'edit', id: editingId || '', name, url, icon };
+            const res = await apiFetch('/bookmarks', {
                 method: 'POST',
                 body,
             });
