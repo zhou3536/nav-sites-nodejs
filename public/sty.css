@@ -6,6 +6,7 @@
 
 * {
     -webkit-tap-highlight-color: transparent;
+    text-decoration: none;
 }
 
 :root {
@@ -230,7 +231,7 @@ header {
     padding: 0;
     overflow: hidden;
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: background-color 0.2s ease-in-out;
     position: relative;
     min-height: 46px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
@@ -247,7 +248,7 @@ header {
 
 @media (pointer: fine) {
     .card:hover {
-        background: #ffffffb0;
+        background-color: #ffffffb0;
         /* box-shadow: 3px 6px 15px rgba(0, 0, 0, 0.3); */
     }
 }
@@ -273,8 +274,7 @@ header {
 }
 
 .card.dragging {
-    opacity: 0.4;
-    transform: scale(0.97);
+    opacity: 0;
 }
 
 .card.drag-over {

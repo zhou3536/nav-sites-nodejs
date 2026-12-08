@@ -78,7 +78,8 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
         setBGI.addEventListener('click', () => {
             ImgUrlInput.value = localStorage.getItem('imgUrl') || '';
             modalOverlay2.classList.add('show');
-        })
+        });
+
         const rect = settingBtn.getBoundingClientRect();
         showMenu({ x: rect.left, y: rect.bottom }, [setBGI, logout])
     })

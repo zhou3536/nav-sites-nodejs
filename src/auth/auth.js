@@ -1,10 +1,9 @@
-
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import cookieParser from 'cookie-parser';
 import crypto from 'crypto';
 import { rateLimit } from 'express-rate-limit';
-
 
 import dotenv from 'dotenv';
 dotenv.config({ override: true });
@@ -12,34 +11,78 @@ dotenv.config({ override: true });
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SESSION_COOKIE_NAME = 'auth';
+ 
+const userFilePath = path.join(process.cwd(), 'data', 'auth.json');
+let authConfig = {};
+try {
+    const dirPath = path.dirname(userFilePath);
+    if (!fs.existsSync(dirPath)) {
+        fs.mkdirSync(dirPath, { recursive: true });
+    }
+    if (!fs.existsSync(userFilePath)) {
+        const d = { COOKIE_SECRET: crypto.randomBytes(16).toString('hex') };
+        fs.writeFileSync(userFilePath, JSON.stringify(d, null, 2), 'utf-8');
+    }
+    const data = fs.readFileSync(userFilePath, 'utf-8');
+    authConfig = JSON.parse(data);
+} catch (error) {
+    console.error('操作文件时出错:', error);
+}
 
-let {
-    USER_NAME,
-    PASS_WORD,
-    SESSION_DURATION_DAY,
-} = process.env;
+if (!authConfig.COOKIE_SECRET) {
+    authConfig.COOKIE_SECRET = crypto.randomBytes(16).toString('hex');
+}
 
+function hashPassword(password) {
+    const salt = crypto.randomBytes(8).toString('hex');
+    const derivedKey = crypto.scryptSync(password, salt, 64).toString('hex');
+    return `${salt}:${derivedKey}`;
+}
+
+function verifyPassword(password, storedHash) {
+    if (typeof password !== 'string' || typeof storedHash !== 'string') return false;
+    const [salt, key] = storedHash.split(':');
+    if (!salt || !key) return false;
+    const keyBuffer = Buffer.from(key, 'hex');
+    const derivedKey = crypto.scryptSync(password, salt, 64);
+    if (keyBuffer.length !== derivedKey.length) return false;
+    return crypto.timingSafeEqual(keyBuffer, derivedKey);
+}
+
+function saveUser(data) {
+    const isValidString = (str) => typeof str === 'string' && str.trim().length > 0;
+    if (!isValidString(data?.username) || !isValidString(data?.password)) {
+        return { ok: false, msg: '无效的用户名或密码' };
+    }
+    try {
+        const d = {
+            USERNAME: data.username,
+            PASSWORD: hashPassword(data.password), // [修复2.3] 存储哈希后的密码
+            COOKIE_SECRET: authConfig.COOKIE_SECRET,
+        };
+        fs.writeFileSync(userFilePath, JSON.stringify(d, null, 2), 'utf-8');
+        authConfig = d;
+        return { ok: true, msg: '保存成功' };
+    } catch (error) {
+        console.error('保存user失败:', error);
+        return { ok: false, msg: '保存失败' };
+    }
+}
+
+let { SESSION_DURATION_DAY } = process.env;
 SESSION_DURATION_DAY = Number(SESSION_DURATION_DAY);
+
 if (!SESSION_DURATION_DAY || SESSION_DURATION_DAY <= 0) {
     SESSION_DURATION_DAY = 1;
     console.log('env未设置登录过期时间或设置错误参数，使用默认值 1 天');
 }
 
-if (!USER_NAME || !PASS_WORD) {
-    console.log('env USER_NAME', USER_NAME ? '已设置' : '未设置');
-    console.log('env PASS_WORD', PASS_WORD ? '已设置' : '未设置');
-    process.exit(1);
-};
-
-const COOKIE_SECRET = crypto.createHash('sha256').update(PASS_WORD).digest('hex').substring(0, 32);
 const SESSION_DURATION_MS = SESSION_DURATION_DAY * 24 * 3600000;
-
-// console.log(USER_NAME,PASS_WORD,COOKIE_SECRET,SESSION_DURATION_DAY); 
-
 const setSessionCookie = (res) => {
-    res.cookie(SESSION_COOKIE_NAME,
+    res.cookie(
+        SESSION_COOKIE_NAME,
         {
-            user: USER_NAME,
+            user: authConfig.USERNAME,
             createdAt: Date.now()
         },
         {
@@ -52,7 +95,6 @@ const setSessionCookie = (res) => {
     );
 };
 
-
 // --- 认证中间件和路由处理函数 ---
 function getSafeRedirectPath(url) {
     if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/\\')) {
@@ -60,34 +102,32 @@ function getSafeRedirectPath(url) {
     }
     return '/';
 }
-const skipPath = ['/favicon.ico']
+
+const skipPath = ['/favicon.ico'];
 const authenticateMiddleware = (req, res, next) => {
     if (skipPath.includes(req.path)) {
         return next();
-    };
+    }
 
-    // 检查是否存在用户 ID Cookie
     const sessionCookie = req.signedCookies[SESSION_COOKIE_NAME];
     if (sessionCookie && sessionCookie.user) {
         const { user, createdAt } = sessionCookie;
         const age = Date.now() - (createdAt || 0);
-        if (user === USER_NAME && age >= 0 && age < SESSION_DURATION_MS) {
-            if (age > SESSION_DURATION_MS / 2) { setSessionCookie(res) }
+        if (user === authConfig.USERNAME && age >= 0 && age < SESSION_DURATION_MS) {
+            if (age > SESSION_DURATION_MS / 2) { setSessionCookie(res); }
             return next();
         }
-    };
+    }
     if (req.path.endsWith('.html') || req.path.endsWith('/')) {
         const safePath = getSafeRedirectPath(req.originalUrl);
         const originalPath = encodeURIComponent(safePath);
         return res.redirect(`/login?from=${originalPath}`);
-    };
+    }
     res.status(401).json({ message: '请登录后重试' });
 };
 
-// 登录路由处理函数
-
 // 定义登录限流器
-const WINDOW_MINUTES = 2; //分钟
+const WINDOW_MINUTES = 2; // 分钟
 const loginLimiter = rateLimit({
     windowMs: WINDOW_MINUTES * 60 * 1000,
     limit: 6,
@@ -98,15 +138,11 @@ const loginLimiter = rateLimit({
         message: '登录失败过多，请稍后再试'
     }
 });
-function safeCompare(a, b) {
-    if (typeof a !== 'string' || typeof b !== 'string') return false;
-    const hashA = crypto.createHash('sha256').update(a).digest();
-    const hashB = crypto.createHash('sha256').update(b).digest();
-    return crypto.timingSafeEqual(hashA, hashB);
-};
 
 const loginpage = async (req, res) => {
-    const filePath = path.join(__dirname, 'login.html');
+    const filePath_1 = path.join(__dirname, 'login.html');
+    const filePath_2 = path.join(__dirname, 'init.html');
+    const filePath = (authConfig.USERNAME && authConfig.PASSWORD) ? filePath_1 : filePath_2;
     res.sendFile(filePath, (err) => {
         if (err) {
             console.error('发送文件失败:', err);
@@ -117,14 +153,22 @@ const loginpage = async (req, res) => {
 
 const postlogin = async (req, res) => {
     const { username, password } = req.body || {};
-
-    const ok = safeCompare(username, USER_NAME) && safeCompare(password, PASS_WORD);
+    let ok = false;
+    let message = '登录成功';
+    if (authConfig.USERNAME && authConfig.PASSWORD) {
+        ok = username === authConfig.USERNAME && verifyPassword(password, authConfig.PASSWORD);
+        if (!ok) message = '用户名或密码错误';
+    } else {
+        const r = saveUser({ username, password });
+        ok = r.ok;
+        message = r.msg;
+    }
 
     if (ok) {
         setSessionCookie(res);
-        return res.status(200).json({ ok, message: '登录成功' });
+        return res.status(200).json({ ok, message });
     } else {
-        return res.status(401).json({ message: '用户名或密码不正确' });
+        return res.status(401).json({ message });
     }
 };
 
@@ -133,19 +177,19 @@ const postlogout = (req, res) => {
     res.clearCookie(SESSION_COOKIE_NAME, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
+        signed: true,
         sameSite: 'lax'
     });
     return res.status(200).json({ message: '退出成功' });
 };
 
-//初始化
+// 初始化
 export const initAuth = (app) => {
     app.set('trust proxy', 1);
-    app.use(cookieParser(COOKIE_SECRET));
+    app.use(cookieParser(authConfig.COOKIE_SECRET));
 
     app.post('/login', loginLimiter, postlogin);
     app.post('/logout', postlogout);
-    app.get('/login', loginpage)
+    app.get('/login', loginpage);
     app.use(authenticateMiddleware);
-
 };
