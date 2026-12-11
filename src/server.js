@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import { initStorage, ICO_DIR ,} from './services/storage.js';
+import { initStorage, ICO_DIR, getIndexHtml } from './services/storage.js';
 import { initAuth } from './auth/auth.js';
 import bookmarksRouter from './routes/bookmarks.js';
 
@@ -27,6 +27,16 @@ app.use(express.urlencoded({ extended: true }));
 initAuth(app);
 
 // 静态文件服务 
+app.get('/', async (req, res) => {
+  try {
+    const html = await getIndexHtml();
+    res.send(html);
+  } catch (error) {
+    console.error('渲染首页失败：', error);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
 app.use('/ico', express.static(ICO_DIR, {
   maxAge: '30d',
   etag: true,

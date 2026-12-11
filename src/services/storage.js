@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
+import * as cheerio from 'cheerio';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -72,11 +73,67 @@ export async function deleteIconsByPrefix(prefix) {
     const files = await fs.readdir(ICO_DIR);
     const matched = files.filter(f => f.startsWith(prefix));
     await Promise.all(
-      matched.map(f => fs.unlink(path.join(ICO_DIR, f)).catch(() => {}))
+      matched.map(f => fs.unlink(path.join(ICO_DIR, f)).catch(() => { }))
     );
   } catch (err) {
     console.error('Error deleting icons by prefix:', err);
   }
+}
+
+export async function getIndexHtml() {
+  const htmlPath = path.join(PUBLIC_DIR, 'index.html');
+  const htmlContent = await fs.readFile(htmlPath, 'utf-8');
+
+  const $ = cheerio.load(htmlContent);
+
+
+  const $grid = $('#bookmarks-grid');
+  if ($grid.length === 0) {
+    console.error('错误：在 HTML 中未找到 id="bookmarks-grid" 的元素！');
+    return '';
+  }
+  $grid.empty();
+
+  const text = await getBMHtml();
+
+
+  $grid.append(text);
+
+  return $.html();
+}
+
+export async function getBMHtml(data) {
+  let bookmarks;
+  if (data) {
+    bookmarks = [...data]
+  } else {
+    bookmarks = await getBookmarks();
+  }
+
+  let text = '';
+  bookmarks.forEach((bm) => {
+    const esc = (s) => {
+      if (!s) return '';
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    const cardHtml = `
+            <a href="${bm.url}" target="_blank" class="card" data-id="${bm.id}" data-name="${bm.name}" draggable="true">
+              <div class="card-body">
+                <img src="${esc(bm.icon) || 'favicon.ico'}" draggable="false">
+                <div class="card-name">${esc(bm.name)}</div>
+              </div>
+            </a>
+        `;
+    text += cardHtml;
+  });
+  const addCardHtml = `
+        <div class="card add">
+          <div class="line"></div>
+          <div class="line line2"></div>
+        </div>
+    `;
+  text += addCardHtml;
+  return text;
 }
 
 export { ICO_DIR, BOOKMARKS_FILE };

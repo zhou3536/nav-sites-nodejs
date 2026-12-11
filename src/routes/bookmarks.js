@@ -1,10 +1,20 @@
 import express from 'express';
-import { getBookmarks, saveBookmarks, deleteIconsByPrefix } from '../services/storage.js';
+import { getBookmarks, saveBookmarks, deleteIconsByPrefix, getBMHtml } from '../services/storage.js';
 import { getIcon, saveIcon } from '../services/favicon.js';
 
 const router = express.Router();
 
 // GET /bookmarks
+router.get('/bookmarkshtml', async (req, res) => {
+  try {
+    const html = await getBMHtml();
+    res.status(200).json({ html });
+  } catch (error) {
+    console.error('渲染书签失败：', error);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
 router.get('/bookmarks', async (req, res) => {
   try {
     const bookmarks = await getBookmarks();
@@ -66,7 +76,9 @@ router.post('/bookmarks', async (req, res) => {
       }
 
       await saveBookmarks(bookmarks);
-      return res.json(bookmarks);
+      const html = await getBMHtml(bookmarks);
+      return res.json({ html });
+      // return res.json(bookmarks);
 
     } else if (type === 'rearrange') {
       const { o } = data;
@@ -74,14 +86,18 @@ router.post('/bookmarks', async (req, res) => {
         return res.status(400).json({ error: 'data error' });
       }
 
-      const orderMap = new Map(o.map((item, index) => [item.id, index]));
-      bookmarks.sort((a, b) => {
-        const indexA = orderMap.has(a.id) ? orderMap.get(a.id) : Infinity;
-        const indexB = orderMap.has(b.id) ? orderMap.get(b.id) : Infinity;
+      const orderIds = o.map(item => typeof item === 'object' ? item.id : item);
+
+      // 2. 按照 orderIds 的索引位置对 bookmarks 进行排序
+      const mewMap = bookmarks.sort((a, b) => {
+        const indexA = orderIds.indexOf(a.id);
+        const indexB = orderIds.indexOf(b.id);
+        if (indexA === -1) return 1;
+        if (indexB === -1) return -1;
         return indexA - indexB;
       });
 
-      await saveBookmarks(bookmarks);
+      await saveBookmarks(mewMap);
       return res.json({ ok: true });
 
     } else {

@@ -11,19 +11,19 @@ dotenv.config({ override: true });
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SESSION_COOKIE_NAME = 'auth';
- 
-const userFilePath = path.join(process.cwd(), 'data', 'auth.json');
+
+const authFilePath = path.join(process.cwd(), 'auth');
 let authConfig = {};
 try {
-    const dirPath = path.dirname(userFilePath);
+    const dirPath = path.dirname(authFilePath);
     if (!fs.existsSync(dirPath)) {
         fs.mkdirSync(dirPath, { recursive: true });
     }
-    if (!fs.existsSync(userFilePath)) {
+    if (!fs.existsSync(authFilePath)) {
         const d = { COOKIE_SECRET: crypto.randomBytes(16).toString('hex') };
-        fs.writeFileSync(userFilePath, JSON.stringify(d, null, 2), 'utf-8');
+        fs.writeFileSync(authFilePath, JSON.stringify(d, null, 2), 'utf-8');
     }
-    const data = fs.readFileSync(userFilePath, 'utf-8');
+    const data = fs.readFileSync(authFilePath, 'utf-8');
     authConfig = JSON.parse(data);
 } catch (error) {
     console.error('操作文件时出错:', error);
@@ -34,7 +34,7 @@ if (!authConfig.COOKIE_SECRET) {
 }
 
 function hashPassword(password) {
-    const salt = crypto.randomBytes(8).toString('hex');
+    const salt = crypto.randomBytes(16).toString('hex');
     const derivedKey = crypto.scryptSync(password, salt, 64).toString('hex');
     return `${salt}:${derivedKey}`;
 }
@@ -56,11 +56,12 @@ function saveUser(data) {
     }
     try {
         const d = {
+            id: crypto.randomBytes(16).toString('hex'),
             USERNAME: data.username,
-            PASSWORD: hashPassword(data.password), // [修复2.3] 存储哈希后的密码
+            PASSWORD: hashPassword(data.password),
             COOKIE_SECRET: authConfig.COOKIE_SECRET,
         };
-        fs.writeFileSync(userFilePath, JSON.stringify(d, null, 2), 'utf-8');
+        fs.writeFileSync(authFilePath, JSON.stringify(d, null, 2), 'utf-8');
         authConfig = d;
         return { ok: true, msg: '保存成功' };
     } catch (error) {
@@ -82,7 +83,7 @@ const setSessionCookie = (res) => {
     res.cookie(
         SESSION_COOKIE_NAME,
         {
-            user: authConfig.USERNAME,
+            id: authConfig.id,
             createdAt: Date.now()
         },
         {
@@ -110,10 +111,10 @@ const authenticateMiddleware = (req, res, next) => {
     }
 
     const sessionCookie = req.signedCookies[SESSION_COOKIE_NAME];
-    if (sessionCookie && sessionCookie.user) {
-        const { user, createdAt } = sessionCookie;
+    if (sessionCookie && sessionCookie.id) {
+        const { id, createdAt } = sessionCookie;
         const age = Date.now() - (createdAt || 0);
-        if (user === authConfig.USERNAME && age >= 0 && age < SESSION_DURATION_MS) {
+        if (id === authConfig.id && age >= 0 && age < SESSION_DURATION_MS) {
             if (age > SESSION_DURATION_MS / 2) { setSessionCookie(res); }
             return next();
         }
@@ -150,6 +151,15 @@ const loginpage = async (req, res) => {
         }
     });
 };
+const passwordpage = async (req, res) => {
+    const filePath = path.join(__dirname, 'password.html');;
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            console.error('发送文件失败:', err);
+            res.status(500).send('服务器内部错误');
+        }
+    });
+};
 
 const postlogin = async (req, res) => {
     const { username, password } = req.body || {};
@@ -168,10 +178,27 @@ const postlogin = async (req, res) => {
         setSessionCookie(res);
         return res.status(200).json({ ok, message });
     } else {
-        return res.status(401).json({ message });
+        return res.status(400).json({ message });
     }
 };
+const postpassword = async (req, res) => {
+    const { oldpassword, newpassword } = req.body || {};
+    console.log(oldpassword, newpassword)
+    if (!verifyPassword(oldpassword, authConfig.PASSWORD)) {
+        return res.status(400).json({ message: '旧密码错误' });
+    };
 
+    const r = saveUser({ username: authConfig.USERNAME, password: newpassword });
+    const ok = r.ok;
+    const message = r.msg;
+
+    if (ok) {
+        // setSessionCookie(res);
+        return res.status(200).json({ ok, message });
+    } else {
+        return res.status(400).json({ message });
+    }
+}
 // 登出路由处理函数
 const postlogout = (req, res) => {
     res.clearCookie(SESSION_COOKIE_NAME, {
@@ -192,4 +219,6 @@ export const initAuth = (app) => {
     app.post('/logout', postlogout);
     app.get('/login', loginpage);
     app.use(authenticateMiddleware);
+    app.get('/password', passwordpage);
+    app.post('/password', postpassword);
 };

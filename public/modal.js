@@ -1,4 +1,4 @@
-export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
+export function initBookmarkModal({ apiFetch, showToast,render}) {
     let editingId = null; // null = add mode, string = edit mode
     let cropperInstance = null;
     let iconObjectUrl = null;
@@ -79,9 +79,14 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
             ImgUrlInput.value = localStorage.getItem('imgUrl') || '';
             modalOverlay2.classList.add('show');
         });
+        const passwordBtn = document.createElement('div');
+        passwordBtn.textContent = '密码';
+        passwordBtn.addEventListener('click', () => {
+            location.href = 'password';
+        });
 
         const rect = settingBtn.getBoundingClientRect();
-        showMenu({ x: rect.left, y: rect.bottom }, [setBGI, logout])
+        showMenu({ x: rect.left, y: rect.bottom }, [setBGI,passwordBtn, logout])
     })
 
     function destroyCropper() {
@@ -118,7 +123,7 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
     }
 
     function openAddModal() {
-        editingId = null;
+        modalOverlay.dataset.id = '';
         modalTitle.textContent = '添加网站';
         modalName.value = '';
         modalUrl.value = 'https://';
@@ -127,7 +132,7 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
 
     function openEditModal(bm) {
         if (!bm) return;
-        editingId = bm.id;
+        modalOverlay.dataset.id = bm.id
         modalTitle.textContent = '编辑网站';
         modalName.value = bm.name;
         modalUrl.value = bm.url;
@@ -248,13 +253,14 @@ export function initBookmarkModal({ apiFetch, showToast, onSaved }) {
 
         saveBtn.disabled = true;
         try {
-            const body = { type: 'edit', id: editingId || '', name, url, icon };
+            const id = modalOverlay.dataset.id || '';
+            const body = { type: 'edit', id, name, url, icon };
             const res = await apiFetch('/bookmarks', {
                 method: 'POST',
                 body,
             });
+            render(res.html);
             showToast('已更新');
-            onSaved(res);
             closeModal();
         } catch (e) {
             console.log(e);

@@ -235,6 +235,11 @@ header {
     position: relative;
     min-height: 46px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    display: flex;
+}
+
+.card.sortable-ghost {
+    opacity: 0;
 }
 
 .card::before {
@@ -287,6 +292,8 @@ header {
     display: flex;
     align-items: center;
     gap: 5px;
+    flex: 1;
+    border-radius: var(--radius);
 }
 
 .card-body * {
@@ -347,6 +354,7 @@ header {
     background: rgba(0, 0, 0, 0.35);
     z-index: 2000;
     display: none;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     transition: all 0.8s ease-in;
@@ -508,6 +516,17 @@ header {
         height: 100dvh;
         max-width: none;
         max-height: none;
+    }
+
+    #modal-overlay2::before {
+        content: '';
+        width: 100%;
+        display: block;
+        aspect-ratio: 16/9;
+        background-image: var(--bodyBgc);
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
     }
 }
 
@@ -882,12 +901,14 @@ header {
     background-position: center;
     background-size: 100%;
 }
-#bgis{
+
+#bgis {
     display: flex;
     gap: 8px;
     margin-top: 12px;
 }
-#bgis div{
+
+#bgis div {
     padding: 5px 8px;
     border-radius: 8px;
     background-color: #d9edff;
@@ -895,6 +916,7 @@ header {
     cursor: pointer;
     transition: all 0.2s ease-in-out;
 }
-#bgis div:hover{
+
+#bgis div:hover {
     background-color: #add9ff;
 }
