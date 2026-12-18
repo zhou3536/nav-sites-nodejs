@@ -4,3 +4,4 @@ public/*.json
 .DS_Store
 Thumbs.db
 package-lock.json
+auth

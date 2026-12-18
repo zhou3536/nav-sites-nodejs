@@ -180,6 +180,7 @@ header {
     align-items: center;
     justify-content: space-between;
     transition: background-color 0.2s ease-in-out;
+    /* letter-spacing: 1px; */
 }
 
 .search-list div:hover,
@@ -191,6 +192,10 @@ header {
     padding: 0 6px;
 }
 
+.delsh:hover {
+    color: #b13e3e;
+}
+
 .search-list.engine-pills>div {
     height: 36px;
     padding-left: 32px;
@@ -198,11 +203,11 @@ header {
     background-size: 24px 24px;
     background-repeat: no-repeat;
     background-position: 4px center;
-
+    font-weight: 700;
 }
 
 .search-list.suggestions>div {
-    height: 26px;
+    height: 28px;
     padding-left: 8px;
     padding-right: 2px;
 }

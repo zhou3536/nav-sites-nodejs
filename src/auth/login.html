@@ -1,155 +1,123 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-Hans-CN">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>登录</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --bd: #333;
-      --bd2: #666;
-    }
-
-    body {
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: system-ui, sans-serif;
-      background-color: #020108;
-      user-select: none;
-    }
-
-    .card {
-      border: 2px solid var(--bd);
-      border-radius: 20px;
-      padding: 20px;
-      width: 320px;
-      max-width: 90vw;
-    }
-
-    h1 {
-      color: #fff;
-      font-size: 28px;
-      margin-bottom: 10px;
-      text-align: center;
-      letter-spacing: 5px;
-    }
-
-    label {
-      display: block;
-      color: #eee;
-      font-size: 13px;
-      margin-bottom: 6px;
-    }
-
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      background-color: transparent;
-      border: 1px solid var(--bd);
-      border-radius: 8px;
-      color: #fff;
-      font-size: 15px;
-      margin-bottom: 18px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--bd2);
-    }
-
-    button {
-      width: 100%;
-      padding: 11px;
-      background-color: transparent;
-      color: #ffffff;
-      border: 1px solid var(--bd);
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: all 0.2s ease-in-out;
-    }
-
-    button:hover {
-      border-color: var(--bd2);
-    }
-
-    .error {
-      color: #f55;
-      font-size: 13px;
-      margin-top: 12px;
-      text-align: center;
-      min-height: 20px;
-    }
-  </style>
-
+  <script>
+    window.FLOW_SPEED = 1.2;      // 流动速度 (0 ~ 3)
+    window.BLOOM_INTENSITY = 0.7; // 辉光强度 (0 ~ 1.8)
+  </script>
+  <script type="module" crossorigin src="/login/main.js"></script>
+  <link rel="stylesheet" crossorigin href="/login/main.css">
 </head>
 
 <body>
-  <div class="card">
-    <h1>登录</h1>
-    <label>用户名</label>
-    <input type="text" id="username" autocomplete="username" placeholder="username">
-    <label>密码</label>
-    <input type="password" id="password" autocomplete="current-password" placeholder="password">
-    <button id="loginBtn">确 认</button>
-    <div class="error" id="error"></div>
-  </div>
+  <canvas id="astra-canvas" tabindex="0" aria-label="Drag or use arrow keys to rotate the star field"></canvas>
 
-  <script src="https://rr.855655.xyz/js/star.js"></script>
+  <main class="login-shell">
+    <section id="login-card" class="login-card" aria-label="用户登录">
+      <div class="login-fields">
+        <input id="input1" class="login-input" type="text" name="username" placeholder="用户名" autocomplete="username" />
+        <input id="input2" class="login-input" type="password" name="password" placeholder="密码"
+          autocomplete="current-password" />
+        <input id="input3" class="login-input" type="password" name="password" placeholder="密码"
+          autocomplete="current-password" />
+        <button id="loginBtn" class="login-btn" type="button">GO</button>
+      </div>
+      <div id="error" class="login-error" role="alert" aria-live="polite"></div>
+
+    </section>
+  </main>
 
   <script>
+
+    let islogin = false;
+    let path = 'login';
+
+    const input1 = document.getElementById("input1");
+    const input2 = document.getElementById("input2");
+    const input3 = document.getElementById("input3");
     const errorEl = document.getElementById("error");
     const loginBtn = document.getElementById("loginBtn");
-    loginBtn.addEventListener('click', login);
-    async function login() {
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value;
-      if (!username || !password) {
-        errorEl.textContent = "请输入用户名或密码";
-        return;
-      }
-      errorEl.textContent = "";
-      try {
-        loginBtn.textContent = '正在登录';
-        const res = await fetch("/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password }),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          window.location.href = getSafeFromUrl();
-        } else {
-          loginBtn.textContent = '确 认';
-          errorEl.textContent = data.message;
-        }
-      } catch (error) {
-        loginBtn.textContent = '确 认';
-        errorEl.textContent = error.message;
-      }
-    };
+    const login_card = document.getElementById("login-card");
 
-    document.addEventListener("keydown", e => e.key === "Enter" && login());
+    input1?.addEventListener("focus", () => window.setScrollDisperse(20));
+    input2?.addEventListener("focus", () => window.setScrollDisperse(60));
+    input3?.addEventListener("focus", () => window.setScrollDisperse(85));
+    login_card?.addEventListener("click", (e) => {
+      console.log('login_card')
+      const tagName = e.target.tagName.toLowerCase();
+      if (tagName !== 'input' && tagName !== 'button') window.setScrollDisperse(40);
 
+    });
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q === 'init') {
+      input1.placeholder = "新用户";
+      input2.placeholder = "新密码";
+      input3.placeholder = "重复密码";
+    } else if (q === 'pwd') {
+      input1.placeholder = "旧密码";
+      input1.type = "password";
+      input2.placeholder = "新密码";
+      input3.placeholder = "重复密码";
+      path = 'password';
+    } else {
+      input3.style.display = 'none';
+      islogin = true;
+    }
     function getSafeFromUrl() {
       const params = new URLSearchParams(window.location.search);
-      const from = params.get('from');
+      const from = params.get("from");
       if (from && /^\/([^\/\\]|$)/.test(from)) {
         return from;
       }
-      return '/';
-    };
+      return "/";
+    }
+
+    async function ProcessSubmission() {
+      const v1 = input1.value;
+      const v2 = input2.value;
+      const v3 = input3.value;
+      if (!v1 || !v2) { errorEl.textContent = "请检查输入"; return }
+      if (!islogin && (!v1 || !v2 || !v3)) { errorEl.textContent = "请检查输入"; return };
+      if (!islogin && v2 !== v3) { errorEl.textContent = "两次输入密码不一致"; return };
+      if (loginBtn.disabled) { return };
+      errorEl.textContent = "";
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Going";
+      window.setScrollDisperse(100);
+
+      try {
+        const res = await fetch(`/${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ v1, v2 }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          errorEl.style.color = 'green';
+          errorEl.textContent = "Success";
+          setTimeout(() => { window.location.href = getSafeFromUrl(); }, 1000)
+        } else {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "GO";
+          errorEl.textContent = data.message || `登录失败 (${res.status})`;
+        }
+      } catch (error) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "GO";
+        errorEl.textContent = error.message;
+      }
+    }
+
+    loginBtn?.addEventListener("click", ProcessSubmission);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") ProcessSubmission();
+    });
+
   </script>
 </body>
 

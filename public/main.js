@@ -20,17 +20,14 @@ async function delBookmark(bm, el) {
 function appAddEventListener() {
     const app = document.getElementById('bookmarks-grid');
     app.addEventListener('click', (e) => {
-
         const card = e.target.closest('.card');
         if (card && card.classList.contains('add')) {
             e.preventDefault();
             modal.openAddModal();
-            console.log('被点击的元素 add')
+            // console.log('被点击的元素 add')
         };
-
         // const Id = targetItem.dataset.id;
         // console.log('被点击的元素', card?.dataset.id || 'un');
-
     });
     app.addEventListener('contextmenu', (e) => {
         e.preventDefault();
@@ -57,10 +54,8 @@ function appAddEventListener() {
 
     // 获取当前排序后的 data-id 数组函数
     const updateIdsArray = async () => {
-        const cards = app.querySelectorAll('.card');
-        const o = Array.from(cards)
-            .map(card => card.getAttribute('data-id'))
-            .filter(id => id);
+        const cards = [...app.children].filter(el => el.dataset.id);
+        const o = [...cards].map(card => card.dataset.id);
 
         if (JSON.stringify(o) === JSON.stringify(bookmarksID)) return;
         try {
@@ -80,7 +75,7 @@ function appAddEventListener() {
 
         // --- 移动端长按配置 ---
         delay: 300, // 长按 300 毫秒
-        delayOnTouchOnly: true, // 仅在触摸屏（手机/平板
+        delayOnTouchOnly: true, // 仅在触摸屏
         touchStartThreshold: 5,
 
         onEnd: function (evt) {
