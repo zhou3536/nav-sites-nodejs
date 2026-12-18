@@ -164,7 +164,7 @@ const loginpage = async (req, res) => {
     }
 
     // 2. 有账号密码，且参数 q=init -> 去掉参数 q
-    if (hasAuth && req.query.q !== 'init') {
+    if (hasAuth && req.query.q === 'init') {
         url.searchParams.delete('q');
         return res.redirect(url.pathname + url.search);
     }
@@ -211,6 +211,9 @@ const postpassword = async (req, res) => {
     if (!verifyPassword(v1, authConfig.PASSWORD)) {
         return res.status(400).json({ message: '旧密码错误' });
     };
+    if (v1 === v2) {
+        return res.status(400).json({ message: '新旧密码不能一样' });
+    };
 
     const r = saveUser({ username: authConfig.USERNAME, password: v2 });
     const ok = r.ok;
@@ -253,6 +256,6 @@ export const initAuth = (app) => {
     app.post('/logout', postlogout);
     app.get('/login', loginpage);
     app.use(authenticateMiddleware);
-    app.post('/password',loginLimiter, postpassword);
+    app.post('/password', loginLimiter, postpassword);
 };
 

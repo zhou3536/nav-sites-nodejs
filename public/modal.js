@@ -82,7 +82,7 @@ export function initBookmarkModal({ apiFetch, showToast,render}) {
         const passwordBtn = document.createElement('div');
         passwordBtn.textContent = '密码';
         passwordBtn.addEventListener('click', () => {
-            location.href = 'password';
+            location.href = '/login?q=pwd';
         });
 
         const rect = settingBtn.getBoundingClientRect();

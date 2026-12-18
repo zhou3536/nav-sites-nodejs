@@ -18,7 +18,7 @@
 
   <main class="login-shell">
     <section id="login-card" class="login-card" aria-label="用户登录">
-      <div class="login-fields">
+      <div id="login-fields" class="login-fields">
         <input id="input1" class="login-input" type="text" name="username" placeholder="用户名" autocomplete="username" />
         <input id="input2" class="login-input" type="password" name="password" placeholder="密码"
           autocomplete="current-password" />
@@ -26,7 +26,7 @@
           autocomplete="current-password" />
         <button id="loginBtn" class="login-btn" type="button">GO</button>
       </div>
-      <div id="error" class="login-error" role="alert" aria-live="polite"></div>
+      <div id="message" class="message" role="alert" aria-live="polite"></div>
 
     </section>
   </main>
@@ -39,13 +39,14 @@
     const input1 = document.getElementById("input1");
     const input2 = document.getElementById("input2");
     const input3 = document.getElementById("input3");
-    const errorEl = document.getElementById("error");
+    const messageEl = document.getElementById("message");
     const loginBtn = document.getElementById("loginBtn");
     const login_card = document.getElementById("login-card");
+    const login_fields = document.getElementById("login-fields");
 
-    input1?.addEventListener("focus", () => window.setScrollDisperse(20));
-    input2?.addEventListener("focus", () => window.setScrollDisperse(60));
-    input3?.addEventListener("focus", () => window.setScrollDisperse(85));
+    input1?.addEventListener("focus", () => window.setScrollDisperse(58));
+    input2?.addEventListener("focus", () => window.setScrollDisperse(62));
+    input3?.addEventListener("focus", () => window.setScrollDisperse(64));
     login_card?.addEventListener("click", (e) => {
       console.log('login_card')
       const tagName = e.target.tagName.toLowerCase();
@@ -55,10 +56,12 @@
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     if (q === 'init') {
+      login_fields.classList.add('grid')
       input1.placeholder = "新用户";
       input2.placeholder = "新密码";
       input3.placeholder = "重复密码";
     } else if (q === 'pwd') {
+      login_fields.classList.add('grid')
       input1.placeholder = "旧密码";
       input1.type = "password";
       input2.placeholder = "新密码";
@@ -76,19 +79,27 @@
       }
       return "/";
     }
+    function updataMsg(t = '', c = 'err') {
+      messageEl.className = 'message';
+      messageEl.textContent = t;
+      setTimeout(()=>{
+      messageEl.classList.add(c);
+      },20);
+    }
 
     async function ProcessSubmission() {
       const v1 = input1.value;
       const v2 = input2.value;
       const v3 = input3.value;
-      if (!v1 || !v2) { errorEl.textContent = "请检查输入"; return }
-      if (!islogin && (!v1 || !v2 || !v3)) { errorEl.textContent = "请检查输入"; return };
-      if (!islogin && v2 !== v3) { errorEl.textContent = "两次输入密码不一致"; return };
+
+      if (!v1 || !v2) { updataMsg("请检查输入"); return }
+      if (!islogin && (!v1 || !v2 || !v3)) { updataMsg("请检查输入"); return };
+      if (!islogin && v2 !== v3) { updataMsg("两次输入密码不一致"); return };
       if (loginBtn.disabled) { return };
-      errorEl.textContent = "";
+      // window.setScrollDisperse(100);
+      updataMsg();
       loginBtn.disabled = true;
       loginBtn.textContent = "Going";
-      window.setScrollDisperse(100);
 
       try {
         const res = await fetch(`/${path}`, {
@@ -98,18 +109,18 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
-          errorEl.style.color = 'green';
-          errorEl.textContent = "Success";
+          window.setScrollDisperse(100);
+          updataMsg(data.message || "Success", 'ok')
           setTimeout(() => { window.location.href = getSafeFromUrl(); }, 1000)
         } else {
           loginBtn.disabled = false;
           loginBtn.textContent = "GO";
-          errorEl.textContent = data.message || `登录失败 (${res.status})`;
+          updataMsg(data.message || `错误 (${res.status})`)
         }
       } catch (error) {
         loginBtn.disabled = false;
         loginBtn.textContent = "GO";
-        errorEl.textContent = error.message;
+        updataMsg(error.message);
       }
     }
 
